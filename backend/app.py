@@ -8,6 +8,8 @@ from uuid import uuid4
 import logging
 import traceback
 import glob
+import gdown
+
 
 app = Flask(__name__)
 CORS(app)  # For local development; restrict in production
@@ -16,10 +18,18 @@ CORS(app)  # For local development; restrict in production
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# YOLO model
+DRIVE_URL = "https://drive.google.com/uc?id=1UH1Km5SNV6qeC7KZxbooEnCY2IDaAH0V"
 MODEL_PATH = "./models/best_x.pt"
+os.makedirs("./models", exist_ok=True)
+
 if not os.path.exists(MODEL_PATH):
-    logger.error("Model not found at %s", MODEL_PATH)
+    logger.info("Downloading model from Google Drive...")
+    try:
+        gdown.download(DRIVE_URL, MODEL_PATH, quiet=False)
+        logger.info("Model downloaded successfully.")
+    except Exception as e:
+        logger.error("Failed to download model: %s", e)
+
 model = YOLO(MODEL_PATH)
 
 # Upload folder
